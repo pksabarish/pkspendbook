@@ -1,0 +1,46 @@
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(145deg, #0f172a 0%, #1e3a5f 100%);
+
+  .card {
+    background: #fff;
+    padding: 2.5rem;
+    border-radius: 16px;
+    text-align: center;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+    max-width: 400px;
+    width: 90%;
+
+    h1 {
+      margin: 0;
+      color: #0f172a;
+      font-size: 2rem;
+    }
+
+    .tagline {
+      color: #64748b;
+      margin: 0.5rem 0 1.5rem;
+    }
+
+    .google-btn {
+      display: flex;
+      justify-content: center;
+      min-height: 44px;
+    }
+
+    .error {
+      color: #dc2626;
+      font-size: 0.875rem;
+      margin-top: 1rem;
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: #94a3b8;
+      margin-top: 1.5rem;
+    }
+  }
+}

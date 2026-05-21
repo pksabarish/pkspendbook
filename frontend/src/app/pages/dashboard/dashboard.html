@@ -1,0 +1,71 @@
+<pkspendbook-header />
+
+<main class="dashboard">
+  <h2 class="page-title">Spend tracker</h2>
+  @if (loadError()) {
+    <p class="load-error">{{ loadError() }}</p>
+  }
+  @if (loading()) {
+    <p class="loading">Loading pkspendbook...</p>
+  } @else if (report(); as r) {
+    <section class="summary-cards">
+      <article>
+        <span>Today</span>
+        <strong>₹{{ r.summary.todayExpense }}</strong>
+      </article>
+      <article>
+        <span>Month expense</span>
+        <strong>₹{{ r.summary.monthExpense }}</strong>
+      </article>
+      <article>
+        <span>Month investment</span>
+        <strong>₹{{ r.summary.monthInvestment }}</strong>
+      </article>
+      <article>
+        <span>Days with spending</span>
+        <strong>{{ r.summary.transactionCountThisMonth }}</strong>
+      </article>
+    </section>
+
+    <section class="charts">
+      <div class="chart-box">
+        <h3>Daily spending</h3>
+        <canvas baseChart [data]="dailyChart" [options]="lineOptions" type="line"></canvas>
+      </div>
+      <div class="chart-box">
+        <h3>Monthly by category</h3>
+        <canvas baseChart [data]="categoryChart" [options]="doughnutOptions" type="doughnut"></canvas>
+      </div>
+      <div class="chart-box">
+        <h3>Investments</h3>
+        <canvas baseChart [data]="investmentChart" [options]="barOptions" type="bar"></canvas>
+      </div>
+    </section>
+  }
+
+  <section class="add-form">
+    <h3>Add transaction</h3>
+    <div class="form-row">
+      <input [(ngModel)]="newCategory" placeholder="Category e.g. Food" />
+      <input [(ngModel)]="newAmount" type="number" placeholder="Amount" />
+      <select [(ngModel)]="newType">
+        <option value="EXPENSE">Expense</option>
+        <option value="INVESTMENT">Investment</option>
+      </select>
+      <button type="button" (click)="addExpense()">Add</button>
+    </div>
+  </section>
+
+  <section class="recent">
+    <h3>Recent transactions</h3>
+    <ul>
+      @for (tx of transactions(); track tx.id) {
+        <li>
+          <span class="cat">{{ tx.categoryName }}</span>
+          <span class="amt">₹{{ tx.amount }}</span>
+          <span class="meta">{{ tx.transactionDate }} · {{ tx.source }}</span>
+        </li>
+      }
+    </ul>
+  </section>
+</main>

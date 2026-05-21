@@ -1,0 +1,26 @@
+# pkspendbook — multi-stage build for Google Cloud Build / Cloud Run
+# Build context: pkspendbook repo root → docker build -f backend/Dockerfile.cloud .
+
+FROM node:22-alpine AS frontend
+WORKDIR /app/frontend
+COPY frontend/package*.json ./
+RUN npm ci
+COPY frontend/ ./
+RUN npm run build -- --configuration=production
+
+FROM maven:3.9-eclipse-temurin-17 AS backend
+WORKDIR /app/backend
+COPY backend/pom.xml ./
+RUN mvn -B dependency:go-offline -DskipTests
+COPY backend/src ./src
+COPY --from=frontend /app/frontend/dist/pkspendbook-ui/browser ./target/classes/static
+RUN mvn -B package -DskipTests -Pskip-frontend
+
+FROM eclipse-temurin:17-jre-alpine
+WORKDIR /app
+RUN addgroup -S pkspendbook && adduser -S pkspendbook -G pkspendbook
+USER pkspendbook
+COPY --from=backend /app/backend/target/pkspendbook-*.jar app.jar
+ENV SPRING_PROFILES_ACTIVE=prod
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "app.jar"]

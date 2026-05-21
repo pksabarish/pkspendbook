@@ -1,0 +1,32 @@
+<pkspendbook-header />
+
+<main class="settings-page">
+  <h2>pkspendbook settings</h2>
+
+  <section class="card">
+    <h3>Link your WhatsApp phone (not the Twilio number)</h3>
+    <p>
+      You chat <strong>from your phone</strong> to the <strong>Twilio Sandbox WhatsApp number</strong>
+      (shown in Twilio Console). This field is <strong>your</strong> mobile number so pkspendbook knows who sent the message.
+    </p>
+    <p>Format: <code>whatsapp:+919876543210</code> (same number you used to join the sandbox)</p>
+    <p>Send expenses <strong>to Twilio’s number</strong>: <code>Food - 150</code></p>
+    <div class="form">
+      <input
+        [(ngModel)]="whatsappNumber"
+        placeholder="whatsapp:+91XXXXXXXXXX"
+        name="whatsapp"
+      />
+      <button type="button" (click)="linkWhatsapp()">Link number</button>
+    </div>
+    @if (auth.user()?.whatsappNumber) {
+      <p class="linked">Current: {{ auth.user()?.whatsappNumber }}</p>
+    }
+    @if (message()) {
+      <p class="ok">{{ message() }}</p>
+    }
+    @if (error()) {
+      <p class="err">{{ error() }}</p>
+    }
+  </section>
+</main>

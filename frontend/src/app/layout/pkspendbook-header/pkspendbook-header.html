@@ -1,0 +1,16 @@
+<header class="pkspendbook-header">
+  <a routerLink="/dashboard" class="brand">pkspendbook</a>
+  <nav>
+    <a routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
+    <a routerLink="/settings" routerLinkActive="active">Settings</a>
+  </nav>
+  @if (auth.user(); as user) {
+    <div class="profile">
+      @if (user.pictureUrl) {
+        <img [src]="user.pictureUrl" [alt]="user.name || 'Profile'" class="avatar" />
+      }
+      <span class="name">{{ user.name || user.email }}</span>
+      <button type="button" class="logout" (click)="logout()">Logout</button>
+    </div>
+  }
+</header>

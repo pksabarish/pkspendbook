@@ -1,0 +1,17 @@
+spring:
+  application:
+    name: pkspendbook
+  profiles:
+    default: local
+
+server:
+  port: ${PORT:8080}
+
+pkspendbook:
+  google-client-id: ${PKSPENDBOOK_GOOGLE_CLIENT_ID:}
+  jwt-secret: ${PKSPENDBOOK_JWT_SECRET:pkspendbook-local-dev-secret-change-in-production-32chars}
+  jwt-expiration-ms: 86400000
+  twilio:
+    account-sid: ${PKSPENDBOOK_TWILIO_ACCOUNT_SID:}
+    auth-token: ${PKSPENDBOOK_TWILIO_AUTH_TOKEN:}
+    whatsapp-from: ${PKSPENDBOOK_TWILIO_WHATSAPP_FROM:}

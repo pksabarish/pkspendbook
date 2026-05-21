@@ -1,0 +1,25 @@
+# pkspendbook — free deploy on Render (no Google Cloud billing)
+# Dashboard: https://dashboard.render.com → New + → Blueprint / connect repo
+
+services:
+  - type: web
+    name: pkspendbook
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./backend/Dockerfile.cloud
+    dockerContext: .
+    healthCheckPath: /api/pkspendbook/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: PKSPENDBOOK_GOOGLE_CLIENT_ID
+        sync: false
+      - key: PKSPENDBOOK_JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: PKSPENDBOOK_TWILIO_ACCOUNT_SID
+        sync: false
+      - key: PKSPENDBOOK_TWILIO_AUTH_TOKEN
+        sync: false

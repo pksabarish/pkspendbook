@@ -1,0 +1,59 @@
+# pkspendbook — build and deploy to Google Cloud Run (Option A: single container)
+name: pkspendbook-deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+  REGION: ${{ secrets.GCP_REGION }}
+  SERVICE_NAME: pkspendbook
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: maven
+
+      - name: Build pkspendbook (API + Angular)
+        working-directory: backend
+        run: mvn -B clean package -DskipTests
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Configure Docker for Artifact Registry
+        run: gcloud auth configure-docker ${{ env.REGION }}-docker.pkg.dev --quiet
+
+      - name: Build and push container image
+        working-directory: backend
+        env:
+          IMAGE: ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/pkspendbook/${{ env.SERVICE_NAME }}:${{ github.sha }}
+        run: |
+          docker build -t "$IMAGE" .
+          docker push "$IMAGE"
+          echo "IMAGE=$IMAGE" >> $GITHUB_ENV
+
+      - name: Deploy to Cloud Run
+        run: |
+          gcloud run deploy ${{ env.SERVICE_NAME }} \
+            --image "$IMAGE" \
+            --region ${{ env.REGION }} \
+            --platform managed \
+            --allow-unauthenticated \
+            --set-env-vars "SPRING_PROFILES_ACTIVE=prod" \
+            --set-secrets "PKSPENDBOOK_GOOGLE_CLIENT_ID=pkspendbook-google-client-id:latest,PKSPENDBOOK_JWT_SECRET=pkspendbook-jwt-secret:latest,DATABASE_URL=pkspendbook-database-url:latest,PKSPENDBOOK_TWILIO_ACCOUNT_SID=pkspendbook-twilio-sid:latest,PKSPENDBOOK_TWILIO_AUTH_TOKEN=pkspendbook-twilio-token:latest"
